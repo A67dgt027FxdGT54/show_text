@@ -24,6 +24,48 @@
     <h2>使用方法</h2>
     在 gl_t 对象之后 <code>#include "ext/glui/glui.h"</code>。<br>
     本库提供全局函数、两个结构体 <code>ascii_font_t</code> 和 <code>text_style_t</code> 。
+    <h3>结构体 <code>ascii_font_t</code></h3>
+    用于存放ASCII字符的字体。<br>
+    构造函数：
+    <code>constructor ascii_font_t();</code> 使用默认字体。<br>
+    <code>constructor ascii_font_t(const std::string& _img_path);</code><br>
+    <code>_img_path</code> 是字体图片的路径。<br>
+    <div class="ref">
+        字体图片格式：
+        一张图片，是 8 行 16 列的网格，第 <code>r(0~7)</code> 行 <code>c(0~15)</code> 列表示 ASCII 值为 <code>r * 16 + c</code> 的字符的字形。各字形大小相同，黑底白字。
+    </div>
+    <h3>结构体 <code>text_style_t</code></h3>
+    文本样式。
+    <div class="bar">
+        <div class="left"><code>vec4 text_style_t::fg_col,bg_col;</code></div>
+        <div class="right">前景/背景色。</div>
+    </div>
+    <div class="bar">
+        <div class="left"><code>float text_style_t::char_width;</code></div>
+        <div class="right">字符大小（一个半角字符的宽度）。</div>
+    </div>
+    <div class="bar">
+        <div class="left"><code>vec2 text_style_t::pos;</code></div>
+        <div class="right">渲染盒中心的位置。（窗口中心为原点）</div>
+    </div>
+    <div class="bar">
+        <div class="left"><code>int text_style_t::box_size;</code></div>
+        <div class="right">渲染盒宽度（半角字符数）。</div>
+    </div>
+    <div class="bar">
+        <div class="left"><code>int text_style_t::align;</code></div>
+        <div class="right">对齐方式（相对于渲染盒）。-1：左对齐；0：居中；1：右对齐</div>
+    </div>
+    <div class="bar">
+        <div class="left"><code>ascii_font_t* text_style_t::font;</code></div>
+        <div class="right">所用字体的指针。</div>
+    </div>
+    <div class="bar">
+        <div class="left"><code>constructor text_style_t(ascii_font_t* f)</code></div>
+        <div class="right">构造函数，创建新样式。<code>f</code> 为所用字体的指针。</div>
+    </div>
     <h3>全局函数</h3>
+    <code class="block">void show_text_ascii(gl_t& gl,const text_style_t& style,const std::string& con);</code>
+    渲染 ASCII 文本。<code>con</code> 为要渲染的文本。
 </body>
 </html>
