@@ -48,12 +48,12 @@ The style of texts.
 
 - `ascii_font_t* text_style_t::font;` : ptr of font.
 
-- `constructor text_style_t(ascii_font_t* f); : create a new style, `f` is ptr of the font.
+- `constructor text_style_t(ascii_font_t* f);` : create a new style, `f` is ptr of the font.
 
 ### Global function
 
 ```cpp
 void show_text_ascii(gl_t& gl,const text_style_t& style,const std::string& con);
 ```
-Render ASCII text. `con` is th text to render.
+Render ASCII text. `con` is the text to render.
 
