@@ -28,11 +28,11 @@
     用于存放ASCII字符的字体。<br>
     构造函数：
     <code>constructor ascii_font_t();</code> 使用默认字体。<br>
-    <code>constructor ascii_font_t(const std::string& _img_path);</code><br>
+    <code>constructor ascii_font_t(const std::string& _img_path);</code> 使用自定义字体，
     <code>_img_path</code> 是字体图片的路径。<br>
     <div class="ref">
         字体图片格式：
-        一张图片，是 8 行 16 列的网格，第 <code>r(0~7)</code> 行 <code>c(0~15)</code> 列表示 ASCII 值为 <code>r * 16 + c</code> 的字符的字形。各字形大小相同，黑底白字。
+        一张图片，是 8 行 16 列的网格，第 <code>r(0~7)</code> 行 <code>c(0~15)</code> 列的这部分表示 ASCII 值为 <code>r * 16 + c</code> 的字符的字形。各字形大小相同，黑底白字。
     </div>
     <h3>结构体 <code>text_style_t</code></h3>
     文本样式。
