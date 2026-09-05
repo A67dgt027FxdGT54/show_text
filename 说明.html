@@ -9,6 +9,7 @@
     <h1>Show Text 扩展</h1>
     该文档之前的版本为 Deepseek 生成，现已重写。<br>
     这是 A67_OpenGL 的一个扩展，用于显示文字。<br>
+    1.1 版本，加入了对 Unicode BMP (U+0000 ~ U+FFFF) 的支持。
     <h2>目录结构</h2>
     <div class="reft">A67_OpenGL\</div>
     <div class="ref">
@@ -23,7 +24,7 @@
     </div>
     <h2>使用方法</h2>
     在 gl_t 对象之后 <code>#include "ext/glui/glui.h"</code>。<br>
-    本库提供全局函数、两个结构体 <code>ascii_font_t</code> 和 <code>text_style_t</code> 。
+    本库提供全局函数、结构体 <code>ascii_font_t</code>、<code>unicode_font_t</code> 和 <code>text_style_t</code> 。
     <h3>结构体 <code>ascii_font_t</code></h3>
     用于存放ASCII字符的字体。<br>
     构造函数：
@@ -33,6 +34,53 @@
     <div class="ref">
         字体图片格式：
         一张图片，是 8 行 16 列的网格，第 <code>r(0~7)</code> 行 <code>c(0~15)</code> 列的这部分表示 ASCII 值为 <code>r * 16 + c</code> 的字符的字形。各字形大小相同，黑底白字。
+    </div>
+    <h3>结构体 <code>unicode_font_t</code></h3>
+    用于存放 Unicode 字符的字体。<br>
+    构造函数：
+    <code class="block">constructor unicode_font_t(const std::string& path);</code>
+    其中，<code>path</code> 表示 Unicode 字体文件夹的路径，以 <code>/</code> 结尾，例如 <code>fonts/unicode/</code>。<br>
+    Unicode 字体文件夹的格式如下：
+    <div class="reft"><code>path/</code></div>
+    <div class="ref">
+        <div class="reft">width.txt</div>
+        <div class="ref">
+            字符宽度设置。<br>
+            每行三个数：
+            <div class="bar">
+                <div class="linebar">第一个</div>
+                <div class="right">十六进制（数字+大写字母，下同），开始码点</div>
+            </div>
+            <div class="bar">
+                <div class="linebar">第二个</div>
+                <div class="right">十六进制，结束码点</div>
+            </div>
+            <div class="bar">
+                <div class="linebar">第三个</div>
+                <div class="right">宽度。0=不可显示的字符，1=半宽字符，2=全宽字符</div>
+            </div>
+            表示 从开始码点至结束码点的闭区间 中的字符均为这个宽度。<br>
+            区间应不重叠、完全覆盖 0000-FFFF 、按顺序排列。
+            <div class="bar">
+                <div class="linebar"></div>
+                <div class="right"></div>
+            </div>
+        </div>
+        <div class="reft">normal/</div>
+        <div class="ref">
+            常规字形。<br>
+            <div class="reft">glyph_XY.png</div>
+            <div class="ref">
+                XY 是十六进制数字，意义见下。
+                字形图片，每一张图片是 16*16 的字符表，包括码点为 U+XY?? 的全部字符。其中，U+XYZW 位于
+            </div>
+            <div class="reft">meta.txt</div>
+            <div class="ref">
+                字形数据。<br>
+                首先一个整数，表示接下来的区间数量。<br>
+                接下来每行两个十六进制数，表示
+            </div>
+        </div>
     </div>
     <h3>结构体 <code>text_style_t</code></h3>
     文本样式。
