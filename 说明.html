@@ -23,7 +23,7 @@
         </div>
     </div>
     <h2>使用方法</h2>
-    在 gl_t 对象之后 <code>#include "ext/glui/glui.h"</code>。<br>
+    在 gl_t 对象之后 <code>#include "ext/show_text/show_text.h"</code>。<br>
     本库提供全局函数、结构体 <code>ascii_font_t</code>、<code>unicode_font_t</code> 和 <code>text_style_t</code> 。
     <h3>结构体 <code>ascii_font_t</code></h3>
     用于存放ASCII字符的字体。<br>
@@ -40,6 +40,7 @@
     构造函数：
     <code class="block">constructor unicode_font_t(const std::string& path);</code>
     其中，<code>path</code> 表示 Unicode 字体文件夹的路径，以 <code>/</code> 结尾，例如 <code>fonts/unicode/</code>。<br>
+    本扩展不提供默认文件夹，Unicode 字体文件夹，请自行准备。
     Unicode 字体文件夹的格式如下：
     <div class="reft"><code>path/</code></div>
     <div class="ref">
@@ -68,19 +69,25 @@
         </div>
         <div class="reft">normal/</div>
         <div class="ref">
-            常规字形。<br>
-            <div class="reft">glyph_XY.png</div>
+            常规（默认）字形。<br>
+            <div class="reft">glyph_XY.png（X,Y,Z,W 是十六进制数字）</div>
             <div class="ref">
-                XY 是十六进制数字，意义见下。
-                字形图片，每一张图片是 16*16 的字符表，包括码点为 U+XY?? 的全部字符。其中，U+XYZW 位于
+                字形图片，每一张图片是 16*16 的字符表，包括码点为 U+XY?? 的全部字符。其中，U+XYZW 位于 glyph_XY 的第 Z+1 行 第 W+1 列。<br>
+                例如，“檄”（U+6A84）在 <code>glyph_6A.png</code> 的第 9 行第 5 列；“堇”（U+5807） 在 <code>glyph_58</code> 的第 1 行第 8 列。
             </div>
             <div class="reft">meta.txt</div>
             <div class="ref">
                 字形数据。<br>
                 首先一个整数，表示接下来的区间数量。<br>
-                接下来每行两个十六进制数，表示
+                接下来每行两个十六进制数，表示该种字形包括这个区间中的全部字形图片。
             </div>
         </div>
+        <div class="reft">zh_TW/</div>
+        <div class="ref">
+            繁体中文字形。目录结构同 normal。
+        </div>
+        <div class="reft">ja_JP/</div>
+        <div class="ref">日文字形。目录结构同 normal。</div>
     </div>
     <h3>结构体 <code>text_style_t</code></h3>
     文本样式。
@@ -105,15 +112,57 @@
         <div class="right">对齐方式（相对于渲染盒）。-1：左对齐；0：居中；1：右对齐</div>
     </div>
     <div class="bar">
+        <div class="left"><code>int text_style_t::default_glyph;</code></div>
+        <div class="right">默认使用的字形。0: normal; 1: zh_TW; 2: ja_JP; </div>
+    </div>
+    <div class="bar">
         <div class="left"><code>ascii_font_t* text_style_t::font;</code></div>
         <div class="right">所用字体的指针。</div>
     </div>
     <div class="bar">
-        <div class="left"><code>constructor text_style_t(ascii_font_t* f)</code></div>
+        <div class="left"><code>unicode_font_t* text_style_t::ufont;</code></div>
+        <div class="right">所用 Unicode 字体的指针。</div>
+    </div>
+    <div class="bar">
+        <div class="left"><code>constructor text_style_t(ascii_font_t* f);</code></div>
         <div class="right">构造函数，创建新样式。<code>f</code> 为所用字体的指针。</div>
+    </div>
+    <div class="bar">
+        <div class="left"><code>constructor text_style_t(ascii_font_t* f,unicode_font_t* uf);</code></div>
+        <div class="right">构造函数，创建新样式。<code>f</code> 为所用字体的指针， <code>uf</code> 为所用 Unicode 字体的指针。</div>
     </div>
     <h3>全局函数</h3>
     <code class="block">void show_text_ascii(gl_t& gl,const text_style_t& style,const std::string& con);</code>
     渲染 ASCII 文本。<code>con</code> 为要渲染的文本。
+    <hr>
+    <code class="block">void show_text_utf8(gl_t& gl,const text_style_t& style,const std::string& con);</code>
+    渲染 Unicode 文本。
+    <code class="block">void show_text_ansi(gl_t& gl,const text_style_t& style,const std::string& con);</code>
+    将 ANSI(GBK) 编码的文本转换为 Unicode ，并渲染。<br>
+    以上两个函数，均可在 <code>con</code> 中加入以下控制字符来切换字形：
+    <div class="bar">
+        <div class="left"><code>FS(0x1C)</code></div>
+        <div class="right">切换到 normal 字形</div>
+    </div>
+    <div class="bar">
+        <div class="left">
+            <code>GS(0x1D)</code>
+        </div>
+        <div class="right">切换到 zh_TW 字形</div>
+    </div>
+    <div class="bar">
+        <div class="left">
+            <code>RS(0x1E)</code>
+        </div>
+        <div class="right">切换到 ja_JP 字形</div>
+    </div>
+    <div class="bar">
+        <div class="left">
+            <code>US(0x1F)</code>
+        </div>
+        <div class="right">切换到 default_glyph</div>
+    </div>
+
+
 </body>
 </html>
