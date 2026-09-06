@@ -61,15 +61,12 @@
                 <div class="right">宽度。0=不可显示的字符，1=半宽字符，2=全宽字符</div>
             </div>
             表示 从开始码点至结束码点的闭区间 中的字符均为这个宽度。<br>
-            区间应不重叠、完全覆盖 0000-FFFF 、按顺序排列。
-            <div class="bar">
-                <div class="linebar"></div>
-                <div class="right"></div>
-            </div>
+            区间应不重叠、完全覆盖 0000-FFFF 、按顺序排列。<br>
+            例如： <code>0000 001F 0</code>
         </div>
         <div class="reft">normal/</div>
         <div class="ref">
-            常规（默认）字形。<br>
+            常规字形。<br>
             <div class="reft">glyph_XY.png（X,Y,Z,W 是十六进制数字）</div>
             <div class="ref">
                 字形图片，每一张图片是 16*16 的字符表，包括码点为 U+XY?? 的全部字符。其中，U+XYZW 位于 glyph_XY 的第 Z+1 行 第 W+1 列。<br>
@@ -79,7 +76,9 @@
             <div class="ref">
                 字形数据。<br>
                 首先一个整数，表示接下来的区间数量。<br>
-                接下来每行两个十六进制数，表示该种字形包括这个区间中的全部字形图片。
+                接下来每行两个十六进制数，表示该种字形包括这个区间中的全部字形图片。<br>
+                区间应不重叠、按顺序排列。
+                例如：<code>00 D7</code>。
             </div>
         </div>
         <div class="reft">zh_TW/</div>
