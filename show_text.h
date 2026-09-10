@@ -127,7 +127,7 @@ struct text_style_t{
 	    default_glyph; // 0-normal 1-zh_TW 2-ja_JP
 	ascii_font_t* font;
 	unicode_font_t* ufont;
-	trans_t tr; 
+	trans_t tr;  // for 3D
 	text_style_t()=delete;
 	text_style_t(ascii_font_t* f){font=f;}
 	text_style_t(ascii_font_t* f,unicode_font_t* uf){font=f;ufont=uf;}
@@ -146,18 +146,32 @@ namespace ext_show_text_ns{
 					gle.draw_never_chg
 				);
 	void show_text_ascii(gl_t& gl,const text_style_t& style,const std::string& con);
+	void show_text_3d_ascii(gl_t& gl,const text_style_t& style,mat4 proj_mul_view,const std::string& con);
+	
 	void show_text_utf16(
 		gl_t& gl,
 		const text_style_t& style,
 		const std::vector<unsigned short>& con
 	);
+	void show_text_3d_utf16(
+		gl_t& gl,
+		const text_style_t& style,
+		mat4 proj_mul_view,
+		const std::vector<unsigned short>& con
+	);
+	
 	void show_text_utf8(gl_t& gl,const text_style_t& style,const std::string& con);
+	void show_text_3d_utf8(gl_t& gl,const text_style_t& style,mat4 proj_mul_view,const std::string& con);
 	void show_text_ansi(gl_t& gl,const text_style_t& style,const std::string& con);
+	void show_text_3d_ansi(gl_t& gl,const text_style_t& style,mat4 proj_mul_view,const std::string& con);
 }
 
 #include "show_text.inl"
 
 using ext_show_text_ns::show_text_ascii;
+using ext_show_text_ns::show_text_3d_ascii;
 using ext_show_text_ns::show_text_utf8;
+using ext_show_text_ns::show_text_3d_utf8;
 using ext_show_text_ns::show_text_ansi;
+using ext_show_text_ns::show_text_3d_ansi;
 #endif //__A67_OpenGL_ext_show_text

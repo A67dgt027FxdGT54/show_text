@@ -287,6 +287,58 @@ void show_text_ascii(gl_t& gl,const text_style_t& style,const std::string& con){
 	}
 }
 
+void show_text_3d_ascii(gl_t& gl,const text_style_t& style,mat4 proj_mul_view,const std::string& con){
+	style.font->mb.bind();
+	style.font->tx.bind();
+	sd.use();
+	for(int j=0;j<con.length();j++){
+		char g=con[j];
+		int i=g;
+
+		trans_t tr,tr_z20;
+		tr_z20.trans(vec3(0.0f,0.0f,0.5f));
+		
+		switch(style.align){
+			case(-1):{
+				tr.trans(vec3(
+					((float)(1-style.box_size)/2.0f+j)*style.char_width,
+					0.0f,0.0f
+				));
+				break;
+			}
+			case(0):{
+				tr.trans(vec3(
+					(((float)(1-(signed)con.length()))/2.0f+j)*style.char_width,
+					0.0f,0.0f
+				));
+				break;
+			}
+			case(1):{
+				tr.trans(vec3(
+					((float)(style.box_size-1)/2.0f-(signed)con.length()+j+1.0f)*style.char_width,
+					0.0f,0.0f
+				));
+				break;
+			}
+		}
+//		;
+
+		tr.scale(vec3(style.char_width,style.char_width,1.0f));
+//		tr.scale(20.0f);
+		sd.seti("tex",14);
+		sd.setm4("proj",proj_mul_view);
+		/*  First, change z from -0.5 (in mesh file) to 0
+		 *  Second, calc pos of this char
+		 *  Finally, translate, scale, and rotate the str to the pos in style.
+		 */
+		sd.setm4("model",style.tr.matr()*tr.matr()*tr_z20.matr());
+		sd.set4f("fg_col",style.fg_col);
+		sd.set4f("bg_col",style.bg_col);
+
+		gl.triangle(i*2,2);
+	}
+}
+
 void show_text_utf16(gl_t& gl,const text_style_t& style,const std::vector<unsigned short>& con){
 //	debug("show_text_utf16");
 	if(!style.ufont) return;
@@ -358,13 +410,92 @@ void show_text_utf16(gl_t& gl,const text_style_t& style,const std::vector<unsign
 	}
 }
 
+void show_text_3d_utf16(gl_t& gl,const text_style_t& style,mat4 proj_mul_view,const std::vector<unsigned short>& con){
+//	debug("show_text_utf16");
+	if(!style.ufont) return;
+//	debug("style.ufont");
+	sd.use();
+	int tot_len=0;
+	int glyph=style.default_glyph;  // 0-normal 1-zh_TW 2-ja_JP
+	for(int j=0;j<con.size();j++){
+		tot_len+=style.ufont->w.get_w(con[j]);
+	}
+	float cur_l;
+	switch(style.align){
+		case -1: 
+			cur_l=-((float)(style.box_size)/2.0f)*style.char_width;
+			break;
+		case 0:
+			cur_l=-((float)(tot_len)/2.0f)*style.char_width;
+			break;
+		case 1:
+			cur_l=-(
+				(float)(tot_len)-(float)(style.box_size)/2.0f
+			)*style.char_width;
+			break;
+	}
+	for(int j=0;j<con.size();j++){
+		int this_len=style.ufont->w.get_w(con[j]);
+		if(this_len==0){
+			if(con[j]==0x001C){ // FS-normal
+				glyph=0;
+			}
+			else if(con[j]==0x001D){ // GS-zh_TW
+				glyph=1;
+			}
+			else if(con[j]==0x001E){ // RS-ja_JP
+				glyph=2;
+			}
+			else if(con[j]==0x001F){ // US-default
+				glyph=style.default_glyph;
+			}
+			continue;
+		}
+		trans_t tr,tr_z20;
+		float cur_x=cur_l+(this_len*style.char_width)/2.0f;
+		tr.trans(vec3(cur_x,0.0f,0.0f));
+		tr.scale(vec3(style.char_width,style.char_width,1.0f));
+		tr_z20.trans(vec3(0.0f,0.0f,0.5f));
+		cur_l+=this_len*style.char_width;
+		if(this_len==1){
+			umb1.bind();
+		}
+		else{
+			umb2.bind();
+		}
+		if(glyph==1 && ( style.ufont->zh_tw->tx_valid[con[j]>>11] & (1<<((con[j]>>8)&7)) )){
+			style.ufont->zh_tw->tx[con[j]>>8].bind();
+		}
+		else if(glyph==2 && ( style.ufont->ja_jp->tx_valid[con[j]>>11] & (1<<((con[j]>>8)&7)) )){
+			style.ufont->ja_jp->tx[con[j]>>8].bind();
+		}
+		else{ // glyph==0 || fallback
+			style.ufont->normal->tx[con[j]>>8].bind();
+		}
+		sd.seti("tex",14);
+		sd.setm4("proj",proj_mul_view);
+		sd.setm4("model",style.tr.matr()*tr.matr()*tr_z20.matr());
+		sd.set4f("fg_col",style.fg_col);
+		sd.set4f("bg_col",style.bg_col);
+		gl.triangle((con[j]&0xFF)*2,2);
+	}
+}
+
 void show_text_utf8(gl_t& gl,const text_style_t& style,const std::string& con){
 	auto utf16=ext_show_text_ns::utf8_to_utf16(con);
 	show_text_utf16(gl,style,utf16);
+}
+void show_text_3d_utf8(gl_t& gl,const text_style_t& style,mat4 proj_mul_view,const std::string& con){
+	auto utf16=ext_show_text_ns::utf8_to_utf16(con);
+	show_text_3d_utf16(gl,style,proj_mul_view,utf16);
 }
 
 void show_text_ansi(gl_t& gl,const text_style_t& style,const std::string& con){
 	auto utf16=ext_show_text_ns::ansi_to_utf16(con);
 	show_text_utf16(gl,style,utf16);
+}
+void show_text_3d_ansi(gl_t& gl,const text_style_t& style,mat4 proj_mul_view,const std::string& con){
+	auto utf16=ext_show_text_ns::ansi_to_utf16(con);
+	show_text_3d_utf16(gl,style,proj_mul_view,utf16);
 }
 }
