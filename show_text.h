@@ -127,6 +127,7 @@ struct text_style_t{
 	    default_glyph; // 0-normal 1-zh_TW 2-ja_JP
 	ascii_font_t* font;
 	unicode_font_t* ufont;
+	trans_t tr; 
 	text_style_t()=delete;
 	text_style_t(ascii_font_t* f){font=f;}
 	text_style_t(ascii_font_t* f,unicode_font_t* uf){font=f;ufont=uf;}
