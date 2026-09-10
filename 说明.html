@@ -9,7 +9,7 @@
     <h1>Show Text 扩展</h1>
     该文档之前的版本为 Deepseek 生成，现已重写。<br>
     这是 A67_OpenGL 的一个扩展，用于显示文字。<br>
-    1.1 版本，加入了对 Unicode BMP (U+0000 ~ U+FFFF) 的支持。
+    1.2 版本，加入了对在 3D 场景中渲染字符的支持。
     <h2>目录结构</h2>
     <div class="reft">A67_OpenGL\</div>
     <div class="ref">
@@ -100,7 +100,11 @@
     </div>
     <div class="bar">
         <div class="left"><code>vec2 text_style_t::pos;</code></div>
-        <div class="right">渲染盒中心的位置。（窗口中心为原点）</div>
+        <div class="right">渲染盒中心的位置。（窗口中心为原点；用于 2D ）</div>
+    </div>
+    <div class="bar">
+        <div class="left"><code>trans_t text_style_t::tr;</code></div>
+        <div class="right">对渲染盒使用的变换。（渲染盒默认位于原点，<br>在X轴上；用于 3D）</div>
     </div>
     <div class="bar">
         <div class="left"><code>int text_style_t::box_size;</code></div>
@@ -133,12 +137,18 @@
     <h3>全局函数</h3>
     <code class="block">void show_text_ascii(gl_t& gl,const text_style_t& style,const std::string& con);</code>
     渲染 ASCII 文本。<code>con</code> 为要渲染的文本。
+    <code class="block">void show_text_3d_ascii(gl_t& gl,const text_style_t& style,mat4 proj_mul_view,const std::string& con);</code>
+    渲染 ASCII 3D 文本。<code>con</code> 为要渲染的文本。<code>proj_mul_view</code> 为投影矩阵乘观察矩阵。
     <hr>
     <code class="block">void show_text_utf8(gl_t& gl,const text_style_t& style,const std::string& con);</code>
     渲染 Unicode 文本。
+    <code class="block">void show_text_3d_utf8(gl_t& gl,const text_style_t& style,mat4 proj_mul_view,const std::string& con);</code>
+    渲染 Unicode 3D 文本。
     <code class="block">void show_text_ansi(gl_t& gl,const text_style_t& style,const std::string& con);</code>
     将 ANSI(GBK) 编码的文本转换为 Unicode ，并渲染。<br>
-    以上两个函数，均可在 <code>con</code> 中加入以下控制字符来切换字形：
+    <code class="block">void show_text_3d_ansi(gl_t& gl,const text_style_t& style,mat4 proj_mul_view,const std::string& con);</code>
+    将 ANSI(GBK) 编码的文本转换为 Unicode ，并渲染 (3D)。<br>
+    以上四个函数，均可在 <code>con</code> 中加入以下控制字符来切换字形：
     <div class="bar">
         <div class="left"><code>FS(0x1C)</code></div>
         <div class="right">切换到 normal 字形</div>
